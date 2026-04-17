@@ -16,7 +16,10 @@ jobs:
         run: |
           LABELS='${{ join(github.event.issue.labels.*.name, ',') }}'
           WF=devflow
-          echo "$LABELS" | tr ',' '\n' | grep "^workflow:" | head -1 | while read l; do WF=${l#workflow:}; done
+          WORKFLOW_LABEL=$(echo "$LABELS" | tr ',' '\n' | grep "^workflow:" | head -1)
+          if [ -n "$WORKFLOW_LABEL" ]; then
+            WF=${WORKFLOW_LABEL#workflow:}
+          fi
           echo "workflow=$WF" >> "$GITHUB_OUTPUT"
 
       - name: Dispatch to ZTE fleet
